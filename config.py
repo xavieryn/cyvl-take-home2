@@ -17,6 +17,6 @@ OUTPUT_PATH = Path(os.getenv("OUTPUT_PATH", "daily-notes"))
 MAX_EMAILS = int(os.getenv("MAX_EMAILS", "10"))
 CALENDAR_DAYS_AHEAD = int(os.getenv("CALENDAR_DAYS_AHEAD", "2"))
 
-# Model
-MODEL = "claude-opus-4-6"
+# Model — Haiku 4.5: cheapest + fastest ($0.80/MTok in, $4.00/MTok out)
+MODEL = "claude-haiku-4-5-20251001"
 MAX_TOKENS = 8096

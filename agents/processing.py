@@ -115,7 +115,6 @@ class ProcessingAgent:
             response = client.messages.create(
                 model=config.MODEL,
                 max_tokens=config.MAX_TOKENS,
-                thinking={"type": "adaptive"},
                 tools=_TOOLS,
                 messages=messages,
             )

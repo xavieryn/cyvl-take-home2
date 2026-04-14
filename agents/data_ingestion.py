@@ -54,7 +54,7 @@ class DataIngestionAgent:
             .list(
                 userId="me",
                 maxResults=config.MAX_EMAILS,
-                q="in:inbox -subject:Invitation: -subject:'Updated invitation' -subject:'Canceled event'",
+                q="in:inbox -label:calendar-notification",
             )
             .execute()
         )
