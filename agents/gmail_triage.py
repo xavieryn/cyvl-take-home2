@@ -122,8 +122,8 @@ class GmailTriageAgent:
                             "labelListVisibility": "labelShow",
                             "messageListVisibility": "show",
                             "color": {
-                                "backgroundColor": "#b9cbed",
-                                "textColor": "#1c4587",
+                                "backgroundColor": "#4a86e8",
+                                "textColor": "#ffffff",
                             },
                         },
                     ).execute()
