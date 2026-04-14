@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import List
 
-from models import ActionItem, CalendarEvent, DailyBriefing, ProcessedEmail, Urgency
+from models import ActionItem, CalendarEvent, DailyBriefing, NotionTask, ProcessedEmail, Urgency
 import config
 
 
@@ -73,6 +73,22 @@ class OutputAgent:
                 lines += self._render_event(ev)
         else:
             lines.append("_No upcoming events._")
+
+        # Notion tasks section
+        if b.notion_tasks:
+            in_progress = [t for t in b.notion_tasks if t.status == "In Progress"]
+            not_started = [t for t in b.notion_tasks if t.status == "Not Started"]
+            lines += ["", "---", "", "## Notion Tasks", ""]
+            if in_progress:
+                lines += ["### In Progress"]
+                for t in in_progress:
+                    due = f" · due {t.due_date}" if t.due_date else ""
+                    lines.append(f"- [ ] [{t.priority.upper()}] **{t.title}**{due} `{t.category}`")
+            if not_started:
+                lines += ["", "### Not Started"]
+                for t in not_started:
+                    due = f" · due {t.due_date}" if t.due_date else ""
+                    lines.append(f"- [ ] [{t.priority.upper()}] **{t.title}**{due} `{t.category}`")
 
         lines += ["", "---", "", "## Action Items", ""]
         if b.action_items:

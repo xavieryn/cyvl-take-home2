@@ -12,7 +12,7 @@ import anthropic
 
 from models import (
     ActionItem, CalendarEvent, DailyBriefing,
-    Email, EmailCategory, ProcessedEmail, Urgency,
+    Email, EmailCategory, NotionTask, ProcessedEmail, Urgency,
 )
 import config
 
@@ -106,10 +106,11 @@ class ProcessingAgent:
         self._action_items: List[ActionItem] = []
         self._summary: str = ""
 
-    def run(self, emails: List[Email], events: List[CalendarEvent]) -> DailyBriefing:
-        print(f"[ProcessingAgent] Analyzing {len(emails)} emails, {len(events)} events...")
+    def run(self, emails: List[Email], events: List[CalendarEvent], notion_tasks: List[NotionTask] = None) -> DailyBriefing:
+        notion_tasks = notion_tasks or []
+        print(f"[ProcessingAgent] Analyzing {len(emails)} emails, {len(events)} events, {len(notion_tasks)} notion tasks...")
         client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY)
-        messages = [{"role": "user", "content": self._build_prompt(emails, events)}]
+        messages = [{"role": "user", "content": self._build_prompt(emails, events, notion_tasks)}]
 
         while True:
             response = client.messages.create(
@@ -145,10 +146,11 @@ class ProcessingAgent:
             processed_emails=self._processed_emails,
             upcoming_events=events,
             action_items=self._action_items,
+            notion_tasks=notion_tasks,
             executive_summary=self._summary,
         )
 
-    def _build_prompt(self, emails: List[Email], events: List[CalendarEvent]) -> str:
+    def _build_prompt(self, emails: List[Email], events: List[CalendarEvent], notion_tasks: List[NotionTask] = None) -> str:
         today = datetime.now().strftime("%Y-%m-%d")
         emails_payload = [
             {
@@ -171,19 +173,31 @@ class ProcessingAgent:
             }
             for ev in events
         ]
+        notion_payload = [
+            {
+                "title": t.title,
+                "status": t.status,
+                "priority": t.priority,
+                "due_date": t.due_date,
+                "category": t.category,
+            }
+            for t in (notion_tasks or [])
+        ]
+
         return (
             f"You are the AI Chief of Staff for Daniel Pelaez, CEO of CYVL. Today is {today}.\n"
             f"CYVL builds an Infrastructure Intelligence Platform for government agencies.\n"
-            f"Top priority right now: close the Washington State contract (proposal due end of April).\n\n"
+            f"Top priority: close the Washington State contract (proposal due end of April).\n\n"
             f"EMAILS TO TRIAGE:\n{json.dumps(emails_payload, indent=2)}\n\n"
             f"UPCOMING CALENDAR EVENTS:\n{json.dumps(events_payload, indent=2)}\n\n"
+            f"OPEN NOTION TASKS:\n{json.dumps(notion_payload, indent=2)}\n\n"
             "Instructions:\n"
             "1. Call save_email_analysis — triage every email. "
             "Draft replies for action_required and meeting_request emails.\n"
-            "2. Call save_action_items — extract action items from emails AND calendar events. "
-            "Flag anything related to the Washington State contract as high priority.\n"
-            "3. Call save_executive_summary — 2-3 paragraphs: "
-            "what needs immediate attention, decisions pending, prep required today."
+            "2. Call save_action_items — extract action items from emails, calendar events, AND "
+            "any overdue or high-priority Notion tasks. Flag Washington State items as high priority.\n"
+            "3. Call save_executive_summary — 2-3 paragraphs covering: "
+            "urgent emails, what meetings need prep, and which Notion tasks are most critical today."
         )
 
     def _execute_tool(self, name: str, input_data: Dict[str, Any]) -> Dict[str, Any]:

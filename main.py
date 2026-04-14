@@ -23,15 +23,19 @@ def main() -> int:
         return 1
 
     from agents.data_ingestion import DataIngestionAgent
+    from agents.notion_tasks import NotionTasksAgent
+
     emails, events = DataIngestionAgent().run()
+    notion_tasks = NotionTasksAgent().run()
 
     print(f"\nAI Chief of Staff — Daily Brief [live]")
     print(f"  Emails : {len(emails)}")
     print(f"  Events : {len(events)}")
+    print(f"  Tasks  : {len(notion_tasks)} open Notion tasks")
     print(f"  Model  : {config.MODEL}")
     print()
 
-    briefing = ProcessingAgent().run(emails, events)
+    briefing = ProcessingAgent().run(emails, events, notion_tasks)
     output_path = OutputAgent().run(briefing)
 
     from agents.gmail_triage import GmailTriageAgent

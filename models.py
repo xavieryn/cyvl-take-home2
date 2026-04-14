@@ -59,9 +59,19 @@ class ActionItem(BaseModel):
     due_date: Optional[str] = None
 
 
+class NotionTask(BaseModel):
+    id: str
+    title: str
+    status: str       # "Not Started" | "In Progress" | "Done"
+    priority: str     # "High" | "Medium" | "Low"
+    due_date: Optional[str] = None
+    category: str = ""
+
+
 class DailyBriefing(BaseModel):
     date: str
     processed_emails: List[ProcessedEmail] = Field(default_factory=list)
     upcoming_events: List[CalendarEvent] = Field(default_factory=list)
     action_items: List[ActionItem] = Field(default_factory=list)
+    notion_tasks: List[NotionTask] = Field(default_factory=list)
     executive_summary: str = ""
