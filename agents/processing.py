@@ -48,7 +48,7 @@ _TOOLS = [
                             "draft_reply": {"type": "string"},
                             "summary": {"type": "string"},
                         },
-                        "required": ["email_id", "subject", "sender", "urgency", "category", "summary"],
+                        "required": ["email_id", "urgency", "category"],
                     },
                 }
             },
@@ -199,13 +199,13 @@ class ProcessingAgent:
                         email_cat = EmailCategory.OTHER
                     self._processed_emails.append(ProcessedEmail(
                         email_id=item["email_id"],
-                        subject=item["subject"],
-                        sender=item["sender"],
+                        subject=item.get("subject", "(no subject)"),
+                        sender=item.get("sender", "Unknown"),
                         urgency=Urgency(item["urgency"].lower()),
                         category=email_cat,
                         action_items=item.get("action_items", []),
                         draft_reply=item.get("draft_reply"),
-                        summary=item["summary"],
+                        summary=item.get("summary", ""),
                     ))
                     saved += 1
                 except Exception as e:

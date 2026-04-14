@@ -57,7 +57,7 @@ class DataIngestionAgent:
             .list(
                 userId="me",
                 maxResults=config.MAX_EMAILS,
-                q="in:inbox -label:calendar-notification",
+                q="in:inbox category:primary",
             )
             .execute()
         )

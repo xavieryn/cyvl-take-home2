@@ -121,6 +121,10 @@ class GmailTriageAgent:
                             "name": name,
                             "labelListVisibility": "labelShow",
                             "messageListVisibility": "show",
+                            "color": {
+                                "backgroundColor": "#b9cbed",
+                                "textColor": "#1c4587",
+                            },
                         },
                     ).execute()
                     self._label_map[name] = created["id"]
