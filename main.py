@@ -34,9 +34,13 @@ def main() -> int:
     briefing = ProcessingAgent().run(emails, events)
     output_path = OutputAgent().run(briefing)
 
+    from agents.gmail_triage import GmailTriageAgent
+    triage_stats = GmailTriageAgent().run(briefing)
+
     print(f"\nBriefing → {output_path}")
-    print(f"  Urgent : {sum(1 for e in briefing.processed_emails if e.urgency.value == 'high')}")
-    print(f"  Actions: {len(briefing.action_items)}")
+    print(f"  Urgent  : {sum(1 for e in briefing.processed_emails if e.urgency.value == 'high')}")
+    print(f"  Actions : {len(briefing.action_items)}")
+    print(f"  Labeled : {triage_stats['labeled']} emails, {triage_stats['starred']} starred")
     return 0
 
 
