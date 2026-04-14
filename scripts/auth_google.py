@@ -9,19 +9,20 @@ Usage:
 from pathlib import Path
 from google_auth_oauthlib.flow import InstalledAppFlow
 
-CREDENTIALS_PATH = Path("credentials.json")
+CREDENTIALS_PATH = Path.home() / ".config" / "gws" / "client_secret.json"
 TOKEN_PATH = Path("token.json")
 
 SCOPES = [
     "https://www.googleapis.com/auth/gmail.readonly",
+    "https://www.googleapis.com/auth/gmail.send",
     "https://www.googleapis.com/auth/calendar.readonly",
+    "https://www.googleapis.com/auth/calendar.events",
 ]
 
 
 def main():
     if not CREDENTIALS_PATH.exists():
-        print(f"ERROR: credentials.json not found.")
-        print("Download from Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client")
+        print(f"ERROR: client_secret.json not found at {CREDENTIALS_PATH}")
         return
 
     print("Opening browser for Google sign-in...")
