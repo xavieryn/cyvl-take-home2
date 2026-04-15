@@ -25,6 +25,11 @@ Every morning, running `python main.py` does the following:
 5. **Writes a daily briefing** to `daily-notes/YYYY-MM-DD.md` with structured sections
 6. **Labels and stars emails in Gmail** under a `CYVL/*` label hierarchy (no AI needed — pure API writes)
 
+On-demand (triggered via `/email-drafter` skill):
+
+7. **Drafts email replies** in Daniel's voice using Claude — concise, no filler, signs as Daniel
+8. **Creates Google Calendar events** with Google Meet links and sends invites to attendees
+
 ---
 
 ## Architecture
